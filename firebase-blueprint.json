@@ -1,0 +1,1446 @@
+{
+  "entities": {
+    "TaskTemplate": {
+      "title": "Task Master Template",
+      "description": "Master cleaning template conforming to Scope of Work (SOW) and facility standards.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "area": { "type": "string" },
+        "location": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["when_required", "2x_daily", "daily", "2x_weekly", "fortnightly", "monthly", "2_monthly", "quarterly", "ad_hoc"] },
+        "category": { "type": "string" },
+        "taskType": { "type": "string", "enum": ["sow", "custom", "ad_hoc"] },
+        "isActive": { "type": "boolean" },
+        "defaultAssignedTo": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "area", "frequency", "taskType", "isActive"]
+    },
+    "TaskOccurrence": {
+      "title": "Task Occurrence",
+      "description": "Specific scheduled occurrence of a cleaning task with status, assignment, and notes.",
+      "type": "object",
+      "properties": {
+        "templateId": { "type": "string" },
+        "name": { "type": "string" },
+        "area": { "type": "string" },
+        "location": { "type": "string" },
+        "frequency": { "type": "string" },
+        "taskType": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "dueSlot": { "type": "string" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed", "overdue", "skipped", "cancelled"] },
+        "assignedTo": { "type": "string" },
+        "completedBy": { "type": "string" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "workerNote": { "type": "string" }
+      },
+      "required": ["templateId", "name", "area", "dueDate", "status"]
+    },
+    "Task": {
+      "title": "Cleaning Task",
+      "description": "Represents a recurring or one-off cleaning task.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "area": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["daily", "weekly", "monthly", "quarterly", "custom"] },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed", "overdue"] },
+        "lastCompletedAt": { "type": "string", "format": "date-time" },
+        "nextDueDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "area", "frequency", "status"]
+    },
+    "TaskLog": {
+      "title": "Task Log",
+      "description": "A record of a completed task for service card generation.",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string" },
+        "taskName": { "type": "string" },
+        "area": { "type": "string" },
+        "frequency": { "type": "string" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "supervisorName": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["taskId", "taskName", "completedAt", "supervisorName"]
+    },
+    "AreaCheck": {
+      "title": "Area Check",
+      "description": "A log of a supervisor's area inspection.",
+      "type": "object",
+      "properties": {
+        "area": { "type": "string" },
+        "issues": { "type": "string" },
+        "actionTaken": { "type": "string" },
+        "checkTime": { "type": "string", "format": "date-time" },
+        "supervisorId": { "type": "string" }
+      },
+      "required": ["area", "checkTime"]
+    },
+    "SupervisorCheck": {
+      "title": "Daily Area Inspection Record",
+      "description": "Supervisor daily facility walk-around inspection entry covering all SOW and custom facility areas.",
+      "type": "object",
+      "properties": {
+        "areaType": { "type": "string" },
+        "zone": { "type": "string" },
+        "areaKey": { "type": "string" },
+        "location": { "type": "string" },
+        "businessDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["clean", "needs_attention", "not_clean", "in_progress", "issue_fixed"] },
+        "complaint": { "type": "string" },
+        "remarks": { "type": "string" },
+        "notes": { "type": "string" },
+        "actionTaken": { "type": "string" },
+        "cleanerInCharge": { "type": "string" },
+        "isSpotCheck": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "supervisorName": { "type": "string" },
+        "supervisorId": { "type": "string" }
+      },
+      "required": ["location", "status", "supervisorName"]
+    },
+    "Machine": {
+      "title": "Machine",
+      "description": "Inventory of cleaning equipment.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "lastCondition": { "type": "string", "enum": ["good", "need_attention", "unsafe"] },
+        "lastCheckedAt": { "type": "string", "format": "date-time" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["name", "type"]
+    },
+    "MachineCheck": {
+      "title": "Machine Check",
+      "description": "A weekly report on machine condition.",
+      "type": "object",
+      "properties": {
+        "machineId": { "type": "string" },
+        "machineName": { "type": "string" },
+        "condition": { "type": "string" },
+        "issues": { "type": "string" },
+        "repairNeeded": { "type": "boolean" },
+        "checkedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["machineId", "condition", "checkedAt"]
+    },
+    "MachineMaintenance": {
+      "title": "Machine Maintenance",
+      "description": "Recurring maintenance schedule for equipment.",
+      "type": "object",
+      "properties": {
+        "machineId": { "type": "string" },
+        "machineName": { "type": "string" },
+        "type": { "type": "string", "enum": ["preventive", "repair", "inspection", "oil_change"] },
+        "frequency": { "type": "string", "enum": ["daily", "weekly", "monthly", "quarterly", "custom"] },
+        "nextDueDate": { "type": "string", "format": "date-time" },
+        "assignedTechnician": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed", "overdue"] },
+        "lastPerformedAt": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["machineId", "type", "frequency", "nextDueDate", "status"]
+    },
+    "Attendance": {
+      "title": "Daily Attendance",
+      "description": "Summary of staff attendance for a given day.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "present": { "type": "integer" },
+        "mc": { "type": "integer" },
+        "absent": { "type": "integer" },
+        "replacement": { "type": "integer" },
+        "offDay": { "type": "integer" },
+        "supportIn": { "type": "integer" },
+        "supportOut": { "type": "integer" },
+        "totalStaff": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "workers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "status": { "type": "string" },
+              "area": { "type": "string" },
+              "assignmentType": { "type": "string" },
+              "sourceSite": { "type": "string" },
+              "destinationSite": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["date", "present"]
+    },
+    "CustomerAttendance": {
+      "title": "Customer Attendance",
+      "description": "Editable version of daily attendance presented to the client.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "title": { "type": "string" },
+        "manpowerCount": { "type": "string" },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "present": { "type": "integer" },
+            "support": { "type": "integer" },
+            "target": { "type": "integer" },
+            "shortage": { "type": "integer" }
+          }
+        },
+        "workers": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "remarks": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "title"]
+    },
+    "RequestedTask": {
+      "title": "Client Request",
+      "description": "Special cleaning requests from clients.",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "assigned", "completed"] },
+        "assignedTo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["description", "status", "createdAt"]
+    },
+    "MachineWeeklyInspection": {
+      "title": "Machine Weekly Inspection",
+      "description": "A comprehensive weekly technical audit of all site machinery.",
+      "type": "object",
+      "properties": {
+        "weekEnding": { "type": "string" },
+        "inspectionDate": { "type": "string", "format": "date" },
+        "machines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "machineName": { "type": "string" },
+              "type": { "type": "string" },
+              "overallStatus": { "type": "string", "enum": ["good", "need_attention", "unsafe"] },
+              "remarks": { "type": "string" },
+              "visualChecks": {
+                "type": "object",
+                "properties": {
+                  "body": { "type": "string" },
+                  "cable": { "type": "string" },
+                  "plug": { "type": "string" },
+                  "leakage": { "type": "string" },
+                  "cleanliness": { "type": "string" },
+                  "safety": { "type": "string" },
+                  "machineSpecific": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "supervisorName": { "type": "string" },
+        "supervisorId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["weekEnding", "inspectionDate", "machines", "supervisorId"]
+    },
+    "MachineMaintenanceLog": {
+      "title": "Machine Maintenance Log",
+      "description": "Record of repairs and maintenance for machines identified during inspections.",
+      "type": "object",
+      "properties": {
+        "machineName": { "type": "string" },
+        "inspectionId": { "type": "string" },
+        "issueDetails": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed"] },
+        "repairDate": { "type": "string", "format": "date" },
+        "repairDetails": { "type": "string" },
+        "cost": { "type": "number" },
+        "vendor": { "type": "string" },
+        "nextMaintenanceDate": { "type": "string", "format": "date" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["machineName", "inspectionId", "status", "createdAt"]
+    },
+    "Staff": {
+      "title": "Staff Member",
+      "description": "Master list of company staff members conforming to the professional employee schema.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "preferredName": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "position": { "type": "string" },
+        "positionDetail": { "type": "string" },
+        "employmentType": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "ON LEAVE", "BUFFER", "RESIGNED", "TRANSFERRED"] },
+        "joinDate": { "type": "string" },
+        "lastWorkingDate": { "type": "string" },
+        "department": { "type": "string" },
+        "workLocation": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "emergencyContact": { "type": "string" },
+        "accessCardNumber": { "type": "string" },
+        "photo": { "type": "string" },
+        "remarks": { "type": "string" },
+        "isBuffer": { "type": "boolean" },
+        "isFemale": { "type": "boolean" },
+        "standardArea": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "isActive", "createdAt"]
+    },
+    "AdHocTask": {
+      "title": "Ad-Hoc Task",
+      "description": "Enterprise non-routine requested tasks managed by supervisors with timeline, assignments, and customer verification.",
+      "type": "object",
+      "properties": {
+        "adHocId": { "type": "string" },
+        "requestorName": { "type": "string" },
+        "requestorDepartment": { "type": "string" },
+        "customerDepartment": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "description": { "type": "string" },
+        "area": { "type": "string" },
+        "category": { "type": "string" },
+        "priority": { "type": "string", "enum": ["LOW", "NORMAL", "HIGH", "URGENT"] },
+        "dateRequested": { "type": "string" },
+        "requestTime": { "type": "string" },
+        "assignedSupervisor": { "type": "string" },
+        "assignedCleaners": { "type": "array", "items": { "type": "object" } },
+        "assignedTeam": { "type": "string" },
+        "arrangementDetails": { "type": "string" },
+        "supportHC": { "type": "integer" },
+        "supportTime": { "type": "string" },
+        "plannedStartDate": { "type": "string" },
+        "plannedStartTime": { "type": "string" },
+        "actualStartTime": { "type": "string" },
+        "dateCompleted": { "type": "string" },
+        "actualCompletionTime": { "type": "string" },
+        "actualWorkingHours": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NEW",
+            "PENDING",
+            "APPROVED",
+            "ASSIGNED",
+            "IN PROGRESS",
+            "ON HOLD",
+            "WAITING FOR CUSTOMER",
+            "COMPLETED",
+            "VERIFIED",
+            "CANCELLED",
+            "pending",
+            "in_progress",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "customerVerification": { "type": "object" },
+        "photoEvidence": { "type": "string" },
+        "remarks": { "type": "string" },
+        "timeline": { "type": "array", "items": { "type": "object" } },
+        "isArchived": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestorName", "requestorDepartment", "description", "area", "dateRequested", "status"]
+    },
+    "LogbookMachine": {
+      "title": "Logbook Machine",
+      "description": "Master list of machines for the logbook system.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string", "enum": ["available", "in_use", "maintenance"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "status"]
+    },
+    "LogbookWorker": {
+      "title": "Logbook Worker",
+      "description": "List of workers allowed to use machines.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "isActive"]
+    },
+    "ToiletInspection": {
+      "title": "Toilet Inspection Report",
+      "description": "Represents an inspection log of a specific toilet with photo proof and checklist.",
+      "type": "object",
+      "properties": {
+        "toiletName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "checklist": {
+          "type": "object",
+          "properties": {
+            "floorClean": { "type": "boolean" },
+            "toiletBowlClean": { "type": "boolean" },
+            "sinkClean": { "type": "boolean" },
+            "mirrorClean": { "type": "boolean" },
+            "dustbinEmpty": { "type": "boolean" },
+            "tissueAvailable": { "type": "boolean" },
+            "soapAvailable": { "type": "boolean" },
+            "odourNormal": { "type": "boolean" },
+            "noBlockage": { "type": "boolean" },
+            "noVisibleComplaint": { "type": "boolean" }
+          }
+        },
+        "supervisorSign": { "type": "string" },
+        "photos": { "type": "array", "items": { "type": "string" } },
+        "photosExpired": { "type": "boolean" },
+        "supervisorName": { "type": "string" },
+        "supervisorId": { "type": "string" }
+      },
+      "required": ["toiletName", "createdAt", "checklist", "supervisorId"]
+    },
+    "ToiletPhoto": {
+      "title": "Toilet Inspection Photo Proof",
+      "description": "Represents a direct image file record stored inside Firestore to preserve cloud bounds and act as public image URL.",
+      "type": "object",
+      "properties": {
+        "base64": { "type": "string" },
+        "contentType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["base64", "contentType", "createdAt"]
+    },
+    "CustomerWeeklyReport": {
+      "title": "Customer Weekly Service Performance Report",
+      "description": "Weekly service report generated for Customer/Client PIC summarizing cleaning operations and performance.",
+      "type": "object",
+      "properties": {
+        "reportNumber": { "type": "string" },
+        "siteName": { "type": "string" },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "weekNumber": { "type": "string" },
+        "preparedBy": { "type": "string" },
+        "executiveSummary": { "type": "object" },
+        "attendanceSummary": { "type": "object" },
+        "inventorySummary": { "type": "object" },
+        "machineInspection": { "type": "object" },
+        "dailyWorkProgress": { "type": "array", "items": { "type": "object" } },
+        "adHocTasks": { "type": "array", "items": { "type": "object" } },
+        "periodicTasks": { "type": "object" },
+        "issuesReport": { "type": "object" },
+        "nextWeekPlan": { "type": "array", "items": { "type": "object" } },
+        "performanceSummary": { "type": "object" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportNumber", "siteName", "startDate", "endDate", "preparedBy"]
+    },
+    "MachineLog": {
+      "title": "Machine Log",
+      "description": "Record of machine usage (checkout/checkin).",
+      "type": "object",
+      "properties": {
+        "machineId": { "type": "string" },
+        "machineName": { "type": "string" },
+        "workerId": { "type": "string" },
+        "workerName": { "type": "string" },
+        "status": { "type": "string", "enum": ["checked_out", "returned"] },
+        "timeOut": { "type": "string", "format": "date-time" },
+        "timeIn": { "type": "string", "format": "date-time" },
+        "checkoutChecklist": { "type": "object" },
+        "checkoutRemarks": { "type": "string" },
+        "checkoutSignature": { "type": "string" },
+        "returnChecklist": { "type": "object" },
+        "returnRemarks": { "type": "string" },
+        "returnSignature": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["machineId", "workerId", "status", "timeOut"]
+    },
+    "ReportTemplate": {
+      "title": "Report Template",
+      "description": "Pre-configured settings for client reports.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "siteName": { "type": "string" },
+        "sections": {
+          "type": "object",
+          "properties": {
+            "manpowerSummary": { "type": "boolean" },
+            "areaCoverage": { "type": "boolean" },
+            "workStatus": { "type": "boolean" },
+            "remarks": { "type": "boolean" }
+          }
+        },
+        "hideSensitive": {
+          "type": "object",
+          "properties": {
+            "attendanceDetails": { "type": "boolean" },
+            "complaints": { "type": "boolean" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "title"]
+    },
+    "AccessCard": {
+      "title": "Access Card",
+      "description": "Represents an access card record for a worker.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string" },
+        "name": { "type": "string" },
+        "department": { "type": "string" },
+        "accessAreas": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string" },
+        "site": { "type": "string" },
+        "accessType": { "type": "string" },
+        "supervisor": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffId", "name", "status"]
+    },
+    "WeekendTask": {
+      "title": "Weekend Cleaning Task",
+      "description": "Represents a deep cleaning task scheduled for weekends.",
+      "type": "object",
+      "properties": {
+        "area": { "type": "string" },
+        "name": { "type": "string" },
+        "frequency": { "type": "string" },
+        "assignedWorker": { "type": "string" },
+        "startTime": { "type": "string" },
+        "finishTime": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Completed", "Rescheduled"] },
+        "supervisorRemarks": { "type": "string" },
+        "date": { "type": "string" }
+      },
+      "required": ["area", "name", "status"]
+    },
+    "WeekendArea": {
+      "title": "Weekend Cleaning Area",
+      "description": "A customized physical or logical area for weekend tasks.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "ServiceCardRow": {
+      "title": "Service Card Row",
+      "description": "Row item in a service card task entry table.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "job": { "type": "string" },
+        "clientRemark": { "type": "string" },
+        "clientSignature": { "type": "string" }
+      },
+      "required": ["date", "job"]
+    },
+    "ServiceCard": {
+      "title": "Service Card",
+      "description": "Professional Nettoyage Station Service Card (Kad Perkhidmatan).",
+      "type": "object",
+      "properties": {
+        "cardNo": { "type": "string" },
+        "jobsite": { "type": "string" },
+        "supervisorName": { "type": "string" },
+        "supervisorSignature": { "type": "string" },
+        "location": { "type": "string" },
+        "cleaningTask": { "type": "string" },
+        "frequency": { "type": "string" },
+        "companyName": { "type": "string" },
+        "companyLogo": { "type": "string" },
+        "companyStamp": { "type": "string" },
+        "rows": {
+          "type": "array",
+          "items": { "schema": "ServiceCardRow" }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cardNo", "jobsite", "supervisorName", "location", "rows"]
+    },
+    "ServiceCardConfig": {
+      "title": "Service Card Settings",
+      "description": "Admin configuration for Nettoyage Station Service Cards.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string" },
+        "companyLogo": { "type": "string" },
+        "jobsite": { "type": "string" },
+        "supervisorName": { "type": "string" },
+        "supervisorSignature": { "type": "string" },
+        "companyStamp": { "type": "string" },
+        "frequencies": { "type": "array", "items": { "type": "string" } },
+        "jobs": { "type": "array", "items": { "type": "string" } },
+        "locations": { "type": "array", "items": { "type": "string" } },
+        "prefix": { "type": "string" }
+      }
+    },
+    "TaskAuditLog": {
+      "title": "Task Audit Log",
+      "description": "Audit trail record tracking administrative changes, updates, additions, and deletions in the Task Master system.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "enum": ["create", "edit", "duplicate", "archive", "restore", "toggle_active", "delete", "resync_sow", "add_area", "add_category"] },
+        "templateId": { "type": "string" },
+        "taskName": { "type": "string" },
+        "performedBy": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "details": { "type": "string" }
+      },
+      "required": ["action", "performedBy"]
+    },
+    "OperationalArea": {
+      "title": "Operational Area",
+      "description": "Dynamic operational area or zone.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["name"]
+    },
+    "TaskCategory": {
+      "title": "Task Category",
+      "description": "Dynamic cleaning task category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["name"]
+    },
+    "OperationalTeam": {
+      "title": "Operational Team",
+      "description": "Operational team or cleaning crew division.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "leader": { "type": "string" },
+        "members": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["name"]
+    },
+    "TaskShareHistory": {
+      "title": "Task Share History",
+      "description": "History of task assignment broadcasts and shares to workers and teams.",
+      "type": "object",
+      "properties": {
+        "sharedBy": { "type": "string" },
+        "sharedTo": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["worker", "team", "multiple"] },
+        "taskCount": { "type": "number" },
+        "taskIds": { "type": "array", "items": { "type": "string" } },
+        "shareMethod": { "type": "string", "enum": ["whatsapp", "native_share", "copy", "pdf"] },
+        "shareDate": { "type": "string" },
+        "shareTime": { "type": "string" },
+        "messagePreview": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sharedBy", "sharedTo", "taskCount", "shareMethod"]
+    },
+    "CustomerFeedback": {
+      "title": "Customer Feedback & Complaints",
+      "description": "Log of customer complaints, positive reviews, and quality observations with corrective actions.",
+      "type": "object",
+      "properties": {
+        "feedbackId": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "source": { "type": "string" },
+        "customerDept": { "type": "string" },
+        "areaLocation": { "type": "string" },
+        "feedbackType": { "type": "string" },
+        "description": { "type": "string" },
+        "severity": { "type": "string" },
+        "reportedBy": { "type": "string" },
+        "assignedCleanerName": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["feedbackId", "date", "feedbackType", "description", "status"]
+    },
+    "SystemImprovement": {
+      "title": "System Improvement / Continuous Improvement",
+      "description": "Continuous improvement initiative tracking problem, suggestion, action, and results.",
+      "type": "object",
+      "properties": {
+        "improvementId": { "type": "string" },
+        "date": { "type": "string" },
+        "source": { "type": "string" },
+        "area": { "type": "string" },
+        "currentProblem": { "type": "string" },
+        "suggestedImprovement": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["improvementId", "currentProblem", "suggestedImprovement", "status"]
+    },
+    "TrainingRecord": {
+      "title": "Cleaner Training Record",
+      "description": "Session ledger of training delivered to cleaners with attendance and signatures.",
+      "type": "object",
+      "properties": {
+        "trainingId": { "type": "string" },
+        "trainingDate": { "type": "string" },
+        "trainingTopic": { "type": "string" },
+        "trainer": { "type": "string" },
+        "trainingType": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["trainingId", "trainingDate", "trainingTopic", "trainer", "status"]
+    },
+    "OperationalRequest": {
+      "title": "Operational Request",
+      "description": "Operational requests submitted to Management, Facilities, Maintenance, Purchasing, or IT with follow-up logs.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string" },
+        "requestDate": { "type": "string" },
+        "requestorName": { "type": "string" },
+        "requestorDepartment": { "type": "string" },
+        "requestType": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "location": { "type": "string" },
+        "priority": { "type": "string", "enum": ["LOW", "NORMAL", "HIGH", "URGENT"] },
+        "itemOrWork": { "type": "string" },
+        "assignedDepartment": { "type": "string" },
+        "status": { "type": "string" },
+        "followUps": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["requestId", "requestDate", "title", "location", "status"]
+    },
+    "CustomerComplaint": {
+      "title": "Customer Complaint",
+      "description": "Structured customer complaint record linked to Employee Master with root cause, corrective action, verification, and audit timeline.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerDepartment": { "type": "string" },
+        "areaLocation": { "type": "string" },
+        "category": { "type": "string" },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "relatedEmployeeId": { "type": "string" },
+        "relatedEmployeeName": { "type": "string" },
+        "assignedSupervisor": { "type": "string" },
+        "rootCause": { "type": "string" },
+        "immediateAction": { "type": "string" },
+        "correctiveAction": { "type": "string" },
+        "preventiveAction": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "resolvedDate": { "type": "string" },
+        "verifiedByCustomer": { "type": "boolean" },
+        "customerSignOffName": { "type": "string" },
+        "evidencePhoto": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["NEW", "INVESTIGATING", "ACTION REQUIRED", "IN PROGRESS", "WAITING FOR VERIFICATION", "RESOLVED", "CLOSED", "ESCALATED"]
+        },
+        "timeline": { "type": "array", "items": { "type": "object" } },
+        "isArchived": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["complaintId", "date", "customerDepartment", "areaLocation", "title", "severity", "status"]
+    },
+    "ReminderRecord": {
+      "title": "Reminder Record",
+      "description": "Scheduled supervisor reminder with FCM push and in-app notification routing.",
+      "type": "object",
+      "properties": {
+        "reminderId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "dueDate": { "type": "string" },
+        "dueTime": { "type": "string" },
+        "timingOption": { "type": "string" },
+        "repeatOption": { "type": "string", "enum": ["ONCE", "DAILY", "WEEKLY", "MONTHLY"] },
+        "channel": { "type": "string", "enum": ["PUSH", "IN_APP", "BOTH"] },
+        "relatedRoute": { "type": "string" },
+        "relatedRecordId": { "type": "string" },
+        "assignedTo": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "isCompleted": { "type": "boolean" }
+      },
+      "required": ["reminderId", "title", "category", "dueDate", "dueTime"]
+    },
+    "PushDeviceRecord": {
+      "title": "Push Device Registration",
+      "description": "Registered browser or iOS/Android PWA FCM device token for supervisor notifications.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "token": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "deviceType": { "type": "string" },
+        "platform": { "type": "string" },
+        "isStandalonePwa": { "type": "boolean" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["uid", "token", "deviceName", "isActive"]
+    },
+    "NotificationDeliveryLog": {
+      "title": "Notification Delivery Log",
+      "description": "Audit log of FCM push dispatch results and deduplication tracking.",
+      "type": "object",
+      "properties": {
+        "reminderId": { "type": "string" },
+        "dedupeKey": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string" },
+        "sentCount": { "type": "integer" },
+        "failedCount": { "type": "integer" }
+      },
+      "required": ["dedupeKey", "title", "status"]
+    },
+    "NotificationSettingsConfig": {
+      "title": "Notification Settings",
+      "description": "Per-supervisor push alert, sound, quiet hours, daily summary, and category toggle configuration.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "pushEnabled": { "type": "boolean" },
+        "inAppSoundEnabled": { "type": "boolean" },
+        "quietHoursEnabled": { "type": "boolean" },
+        "quietHoursStart": { "type": "string" },
+        "quietHoursEnd": { "type": "string" },
+        "dailySummaryEnabled": { "type": "boolean" },
+        "dailySummaryTime": { "type": "string" },
+        "lastDailySummaryDate": { "type": "string" },
+        "enabledCategories": { "type": "object" }
+      },
+      "required": ["uid", "pushEnabled"]
+    },
+    "ClientReportRecord": {
+      "title": "Client Operational Report",
+      "description": "Unified 10-section live operational report with DRAFT and immutable FINALIZED versioning.",
+      "type": "object",
+      "properties": {
+        "reportNumber": { "type": "string" },
+        "reportType": { "type": "string", "enum": ["Daily", "Weekly", "Monthly", "Custom"] },
+        "version": { "type": "integer" },
+        "parentReportId": { "type": "string" },
+        "siteName": { "type": "string" },
+        "departmentFilter": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "preparedBy": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "FINALIZED"] },
+        "executiveSummary": { "type": "string" },
+        "sections": { "type": "object" }
+      },
+      "required": ["reportNumber", "reportType", "version", "startDate", "endDate", "status"]
+    },
+    "BufferSupportRecord": {
+      "title": "Buffer Support Record",
+      "description": "Buffer cleaner deployment and site support history linked to Employee Master.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "supportDate": { "type": "string" },
+        "supportArea": { "type": "string" },
+        "supportReason": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["employeeId", "employeeName", "supportDate", "status"]
+    },
+    "OTRecord": {
+      "title": "Overtime Record",
+      "description": "Employee overtime tracking for off-day OT, other-site OT, and regular OT.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "totalHours": { "type": "number" }
+      },
+      "required": ["employeeId", "employeeName", "date", "type", "totalHours"]
+    },
+    "WorkAllocationRecord": {
+      "title": "Work Allocation Record",
+      "description": "Area and shift work allocation log for an employee.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "date": { "type": "string" },
+        "assignedArea": { "type": "string" },
+        "role": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["employeeId", "employeeName", "date", "assignedArea"]
+    },
+    "ReplacementOffRecord": {
+      "title": "Replacement Off Record",
+      "description": "Replacement off-day tracking linked to employee profiles.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "replacementDate": { "type": "string" },
+        "originalOffDate": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["employeeId", "employeeName", "replacementDate", "status"]
+    },
+    "MonthlyWorkPlan": {
+      "title": "Monthly Work Plan",
+      "description": "Monthly scheduled deep cleaning and periodic task calendar.",
+      "type": "object",
+      "properties": {
+        "month": { "type": "string" },
+        "area": { "type": "string" },
+        "taskName": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["taskName"]
+    },
+    "VisualMachineInspection": {
+      "title": "Visual Machine Inspection",
+      "description": "Detailed visual safety and condition inspection log per machine.",
+      "type": "object",
+      "properties": {
+        "inspectionId": { "type": "string" },
+        "machineId": { "type": "string" },
+        "machineName": { "type": "string" },
+        "date": { "type": "string" },
+        "overallStatus": { "type": "string", "enum": ["PASS", "ATTENTION", "FAIL"] }
+      },
+      "required": ["inspectionId", "machineId", "date", "overallStatus"]
+    },
+    "AuditLog": {
+      "title": "System Audit Log",
+      "description": "Immutable operational audit trail for database writes, bulk updates, and status transitions.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "module": { "type": "string" },
+        "entityId": { "type": "string" },
+        "user": { "type": "string" },
+        "details": { "type": "string" }
+      },
+      "required": ["action"]
+    },
+    "UserAccessProfile": {
+      "title": "User Role & Access Profile",
+      "description": "Role-based access control binding user emails to portal permissions.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["HEAD_OF_DEPARTMENT", "OPERATION_EXECUTIVE", "SITE_SUPERVISOR", "CLEANER", "CLIENT"] },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["email", "role", "isActive"]
+    },
+    "MasterCalendarEvent": {
+      "title": "Operation Master Calendar Event",
+      "description": "Unified operational event synchronized between Firestore and Google Calendar.",
+      "type": "object",
+      "properties": {
+        "uniqueRecordKey": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "portal": { "type": "string", "enum": ["CLIENT", "INTERNAL", "SUPERVISOR"] },
+        "startDate": { "type": "string" },
+        "startTime": { "type": "string" },
+        "syncStatus": { "type": "string", "enum": ["SYNCED", "PENDING", "FAILED"] },
+        "status": { "type": "string" }
+      },
+      "required": ["uniqueRecordKey", "title", "portal", "startDate", "syncStatus"]
+    },
+    "InternalIssue": {
+      "title": "Internal Operation Issue",
+      "description": "Internal company operational issue and Operation Executive follow-up tracker.",
+      "type": "object",
+      "properties": {
+        "issueId": { "type": "string" },
+        "dateReported": { "type": "string" },
+        "issueCategory": { "type": "string" },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "status": { "type": "string", "enum": ["OPEN", "SUBMITTED", "ACKNOWLEDGED", "IN PROGRESS", "WAITING", "RESOLVED", "CLOSED"] },
+        "assignedTo": { "type": "string" }
+      },
+      "required": ["issueId", "dateReported", "issueCategory", "priority", "status"]
+    },
+    "IsoDocumentRecord": {
+      "title": "ISO Document Control Record",
+      "description": "Admin-configured ISO document tracker with deadlines, versions, and attachments.",
+      "type": "object",
+      "properties": {
+        "documentName": { "type": "string" },
+        "documentCode": { "type": "string" },
+        "documentCategory": { "type": "string" },
+        "responsiblePerson": { "type": "string" },
+        "submissionDeadline": { "type": "string" },
+        "completionStatus": { "type": "string", "enum": ["PENDING", "IN PROGRESS", "COMPLETED", "OVERDUE"] }
+      },
+      "required": ["documentName", "documentCode", "submissionDeadline", "completionStatus"]
+    },
+    "GroomingCheckRecord": {
+      "title": "Daily Cleaner Grooming Check",
+      "description": "Daily cleaner grooming inspection with photo proof and improvement status.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "groomingStatus": { "type": "string", "enum": ["PASS", "NEEDS IMPROVEMENT"] }
+      },
+      "required": ["date", "employeeName", "groomingStatus"]
+    },
+    "CleaningActivityRecord": {
+      "title": "Daily Cleaning Activity",
+      "description": "Daily cleaner activity linked to Area Master with completion photo evidence.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "area": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "status": { "type": "string", "enum": ["COMPLETED", "PENDING", "INCOMPLETE"] }
+      },
+      "required": ["date", "employeeName", "area", "taskTitle", "status"]
+    },
+    "ToolboxBriefingRecord": {
+      "title": "Weekly Toolbox Briefing",
+      "description": "Weekly supervisor briefing record with cleaner attendance, signatures, and photo proof.",
+      "type": "object",
+      "properties": {
+        "briefingId": { "type": "string" },
+        "topic": { "type": "string" },
+        "briefingDate": { "type": "string" },
+        "trainer": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["briefingId", "topic", "briefingDate", "trainer"]
+    },
+    "WeeklyPptRecord": {
+      "title": "Weekly Meeting PPT Tracker",
+      "description": "Weekly Thursday presentation preparation and file submission tracker.",
+      "type": "object",
+      "properties": {
+        "weekLabel": { "type": "string" },
+        "thursdayDeadline": { "type": "string" },
+        "status": { "type": "string", "enum": ["NOT STARTED", "IN PROGRESS", "READY", "SUBMITTED"] }
+      },
+      "required": ["weekLabel", "thursdayDeadline", "status"]
+    },
+    "InventoryItemRecord": {
+      "title": "Internal Inventory Item",
+      "description": "Site inventory stock balance record for chemicals, PPE, consumables, and tools.",
+      "type": "object",
+      "properties": {
+        "itemCode": { "type": "string" },
+        "itemName": { "type": "string" },
+        "category": { "type": "string" },
+        "closingStock": { "type": "number" },
+        "minThreshold": { "type": "number" }
+      },
+      "required": ["itemCode", "itemName", "category", "closingStock"]
+    },
+    "StockRequisitionRecord": {
+      "title": "Stock Requisition (SR) Record",
+      "description": "Monthly SR tracking with quantity discrepancy highlighting.",
+      "type": "object",
+      "properties": {
+        "srNumber": { "type": "string" },
+        "requestDate": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["srNumber", "requestDate", "itemsSummary", "status"]
+    },
+    "MonthlyInventoryReportRecord": {
+      "title": "Monthly Inventory Report Snapshot",
+      "description": "Archived monthly inventory summary report.",
+      "type": "object",
+      "properties": {
+        "monthKey": { "type": "string" },
+        "preparedBy": { "type": "string" }
+      },
+      "required": ["monthKey", "preparedBy"]
+    },
+    "MeetingRecord": {
+      "title": "Client or Internal Meeting Record",
+      "description": "Scoped client or internal meeting minutes and action tracker.",
+      "type": "object",
+      "properties": {
+        "meetingScope": { "type": "string", "enum": ["CLIENT", "INTERNAL"] },
+        "title": { "type": "string" },
+        "meetingDate": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["meetingScope", "title", "meetingDate"]
+    },
+    "InternalAuditRecord": {
+      "title": "Internal Audit Checklist Record",
+      "description": "Internal company audit findings and compliance tracking.",
+      "type": "object",
+      "properties": {
+        "auditTitle": { "type": "string" },
+        "auditDate": { "type": "string" },
+        "overallResult": { "type": "string" }
+      },
+      "required": ["auditTitle", "auditDate", "overallResult"]
+    },
+    "DocumentRenewalRecord": {
+      "title": "Document Expiry & Renewal Record",
+      "description": "Tracks expiry and renewal dates for permits, safety certs, and CIDB/contracts.",
+      "type": "object",
+      "properties": {
+        "documentTitle": { "type": "string" },
+        "expiryDate": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["documentTitle", "expiryDate", "status"]
+    },
+    "CompanyNoticeRecord": {
+      "title": "Company Notice / Memo",
+      "description": "Internal company announcements and operational memos.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "noticeDate": { "type": "string" },
+        "priority": { "type": "string" }
+      },
+      "required": ["title", "noticeDate"]
+    },
+    "UploadedFileRecord": {
+      "title": "Uploaded Document File",
+      "description": "Permanent non-expiring file record for PPT, ISO PDFs, and compliance attachments.",
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string" },
+        "contentType": { "type": "string" },
+        "base64": { "type": "string" }
+      },
+      "required": ["fileName", "contentType", "base64"]
+    }
+  },
+  "firestore": {
+    "/taskTemplates/{templateId}": {
+      "schema": "TaskTemplate",
+      "description": "Collection of master cleaning task templates with recurrence frequencies and assignments."
+    },
+    "/taskOccurrences/{occurrenceId}": {
+      "schema": "TaskOccurrence",
+      "description": "Collection of scheduled and completed task instances."
+    },
+    "/taskShareHistory/{historyId}": {
+      "schema": "TaskShareHistory",
+      "description": "Collection of task assignment share logs."
+    },
+    "/taskAuditLogs/{logId}": {
+      "schema": "TaskAuditLog",
+      "description": "Collection of task master modification audit logs."
+    },
+    "/operationalAreas/{areaId}": {
+      "schema": "OperationalArea",
+      "description": "Dynamic operational areas."
+    },
+    "/taskCategories/{categoryId}": {
+      "schema": "TaskCategory",
+      "description": "Dynamic task categories."
+    },
+    "/operationalTeams/{teamId}": {
+      "schema": "OperationalTeam",
+      "description": "Dynamic operational teams."
+    },
+    "/systemConfig/{configId}": {
+      "schema": "object",
+      "description": "System settings and configuration."
+    },
+    "/serviceCards/{cardId}": {
+      "schema": "ServiceCard",
+      "description": "Collection of generated and saved professional service cards."
+    },
+    "/serviceCardConfigs/{configId}": {
+      "schema": "ServiceCardConfig",
+      "description": "Collection of service card customized admin preferences."
+    },
+    "/weekendTasks/{taskId}": {
+      "schema": "WeekendTask",
+      "description": "Collection of tasks scheduled for weekends."
+    },
+    "/weekendAreas/{areaId}": {
+      "schema": "WeekendArea",
+      "description": "Collection of custom areas for weekend tasks."
+    },
+    "/accessCards/{cardId}": {
+      "schema": "AccessCard",
+      "description": "Collection of access card registrations for workers."
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Collection of available and recurring cleaning tasks."
+    },
+    "/taskLogs/{logId}": {
+      "schema": "TaskLog",
+      "description": "History of completed task instances."
+    },
+    "/areaChecks/{checkId}": {
+      "schema": "AreaCheck",
+      "description": "Supervisor inspection logs."
+    },
+    "/machines/{machineId}": {
+      "schema": "Machine",
+      "description": "Cleaning equipment inventory."
+    },
+    "/machineChecks/{reportId}": {
+      "schema": "MachineCheck",
+      "description": "Weekly machine inspection reports."
+    },
+    "/machineMaintenance/{maintenanceId}": {
+      "schema": "MachineMaintenance",
+      "description": "Recurring maintenance schedules for machines."
+    },
+    "/machineMaintenanceLogs/{logId}": {
+      "schema": "MachineMaintenanceLog",
+      "description": "Logs of specific machine repairs and technical issues."
+    },
+    "/attendance/{dateId}": {
+      "schema": "Attendance",
+      "description": "Daily staff attendance records."
+    },
+    "/customerAttendance/{attendanceId}": {
+      "schema": "CustomerAttendance",
+      "description": "Client-facing editable attendance records."
+    },
+    "/requestedTasks/{requestId}": {
+      "schema": "RequestedTask",
+      "description": "Special tasks requested by clients."
+    },
+    "/supervisorChecks/{checkId}": {
+      "schema": "SupervisorCheck",
+      "description": "Daily detailed area inspection records."
+    },
+    "/machineInspections/{inspectionId}": {
+      "schema": "MachineWeeklyInspection",
+      "description": "Weekly technical audits of machinery."
+    },
+    "/staff/{staffId}": {
+      "schema": "Staff",
+      "description": "Master list of registered staff members."
+    },
+    "/adHocTasks/{taskId}": {
+      "schema": "AdHocTask",
+      "description": "Collection of non-routine tasks requested by various departments."
+    },
+    "/reportTemplates/{templateId}": {
+      "schema": "ReportTemplate",
+      "description": "Customizable report configurations for clients."
+    },
+    "/logbookMachines/{machineId}": {
+      "schema": "LogbookMachine",
+      "description": "Master list of machines for the logbook system."
+    },
+    "/machineLogs/{logId}": {
+      "schema": "MachineLog",
+      "description": "Collection of machine usage check-out/check-in logs."
+    },
+    "/toiletInspections/{inspectionId}": {
+      "schema": "ToiletInspection",
+      "description": "Collection of toilet inspections logs with verification checklist and photo proof indices."
+    },
+    "/toiletPhotos/{photoId}": {
+      "schema": "ToiletPhoto",
+      "description": "Collection of raw base64 photo documents accessed via public REST API url."
+    },
+    "/customerWeeklyReports/{reportId}": {
+      "schema": "CustomerWeeklyReport",
+      "description": "Collection of generated customer weekly service performance reports."
+    },
+    "/logbookWorkers/{workerId}": {
+      "schema": "LogbookWorker",
+      "description": "Master list of registered workers for the logbook system."
+    },
+    "/customerFeedback/{feedbackId}": {
+      "schema": "CustomerFeedback",
+      "description": "Collection of customer feedback and complaint logs."
+    },
+    "/systemImprovements/{improvementId}": {
+      "schema": "SystemImprovement",
+      "description": "Collection of operational ideas and continuous improvement initiatives."
+    },
+    "/trainingSessions/{sessionId}": {
+      "schema": "TrainingRecord",
+      "description": "Collection of cleaner training session records."
+    },
+    "/operationalRequests/{requestId}": {
+      "schema": "OperationalRequest",
+      "description": "Collection of operational requests made to Management, Facilities, Maintenance, IT, etc."
+    },
+    "/customerComplaints/{complaintId}": {
+      "schema": "CustomerComplaint",
+      "description": "Structured customer complaint records with root cause, corrective action, and employee linkage."
+    },
+    "/reminders/{reminderId}": {
+      "schema": "ReminderRecord",
+      "description": "Supervisor scheduled reminders with push/in-app delivery configuration."
+    },
+    "/pushDevices/{deviceId}": {
+      "schema": "PushDeviceRecord",
+      "description": "Registered FCM browser and standalone PWA push devices."
+    },
+    "/notificationHistory/{logId}": {
+      "schema": "NotificationDeliveryLog",
+      "description": "Audit trail of FCM notification dispatches and delivery statuses."
+    },
+    "/notificationSettings/{uid}": {
+      "schema": "NotificationSettingsConfig",
+      "description": "Per-user notification preferences, quiet hours, and category toggles."
+    },
+    "/clientReports/{reportId}": {
+      "schema": "ClientReportRecord",
+      "description": "Unified 10-section Client Operational Reports with immutable finalized versions."
+    },
+    "/bufferSupportRecords/{recordId}": {
+      "schema": "BufferSupportRecord",
+      "description": "Buffer cleaner support deployments."
+    },
+    "/otRecords/{recordId}": {
+      "schema": "OTRecord",
+      "description": "Employee overtime records."
+    },
+    "/workAllocations/{recordId}": {
+      "schema": "WorkAllocationRecord",
+      "description": "Employee area/shift work allocations."
+    },
+    "/replacementOffRecords/{recordId}": {
+      "schema": "ReplacementOffRecord",
+      "description": "Employee replacement off-day records."
+    },
+    "/monthlyWorkPlans/{planId}": {
+      "schema": "MonthlyWorkPlan",
+      "description": "Monthly scheduled periodic work plans."
+    },
+    "/visualMachineInspections/{inspectionId}": {
+      "schema": "VisualMachineInspection",
+      "description": "Visual machine safety and condition inspections."
+    },
+    "/auditLogs/{logId}": {
+      "schema": "AuditLog",
+      "description": "System-wide immutable operations and bulk action audit logs."
+    },
+    "/admins/{uid}": {
+      "schema": "object",
+      "description": "Authenticated users who have administrative access."
+    },
+    "/userRoles/{roleId}": {
+      "schema": "UserAccessProfile",
+      "description": "User RBAC role assignments and portal access rights."
+    },
+    "/calendarEvents/{eventId}": {
+      "schema": "MasterCalendarEvent",
+      "description": "Unified Master Calendar events synced with Google Calendar."
+    },
+    "/internalIssues/{issueId}": {
+      "schema": "InternalIssue",
+      "description": "Internal Operation Issues and Operation Executive follow-ups."
+    },
+    "/isoDocuments/{docId}": {
+      "schema": "IsoDocumentRecord",
+      "description": "Admin-configured ISO Document Control records."
+    },
+    "/groomingChecks/{checkId}": {
+      "schema": "GroomingCheckRecord",
+      "description": "Daily cleaner grooming inspection records."
+    },
+    "/cleaningActivities/{activityId}": {
+      "schema": "CleaningActivityRecord",
+      "description": "Daily cleaning activities and completion evidence."
+    },
+    "/toolboxBriefings/{briefingId}": {
+      "schema": "ToolboxBriefingRecord",
+      "description": "Weekly toolbox briefing sessions and cleaner signatures."
+    },
+    "/weeklyPptRecords/{pptId}": {
+      "schema": "WeeklyPptRecord",
+      "description": "Weekly Thursday presentation readiness and file uploads."
+    },
+    "/inventoryItems/{itemId}": {
+      "schema": "InventoryItemRecord",
+      "description": "Site stock items for chemicals, consumables, PPE, and tools."
+    },
+    "/stockRequisitions/{srId}": {
+      "schema": "StockRequisitionRecord",
+      "description": "Monthly SR tracking and stock balance discrepancies."
+    },
+    "/monthlyInventoryReports/{reportId}": {
+      "schema": "MonthlyInventoryReportRecord",
+      "description": "Archived monthly inventory report snapshots."
+    },
+    "/meetingRecords/{meetingId}": {
+      "schema": "MeetingRecord",
+      "description": "Client and internal meeting records with action items."
+    },
+    "/internalAudits/{auditId}": {
+      "schema": "InternalAuditRecord",
+      "description": "Internal company audit checklist logs."
+    },
+    "/documentRenewals/{renewalId}": {
+      "schema": "DocumentRenewalRecord",
+      "description": "Company document expiry and renewal alerts."
+    },
+    "/companyNotices/{noticeId}": {
+      "schema": "CompanyNoticeRecord",
+      "description": "Internal company operational notices and memos."
+    },
+    "/uploadedFiles/{fileId}": {
+      "schema": "UploadedFileRecord",
+      "description": "Permanent document attachments served via /api/documents/:id."
+    }
+  }
+}

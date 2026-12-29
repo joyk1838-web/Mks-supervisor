@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // --- Connection Test Probe ---
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    // --- Tasks & Task Master Engine ---
+    match /tasks/{taskId} {
+      allow read, write: if true;
+    }
+    match /taskTemplates/{templateId} {
+      allow read, write: if true;
+    }
+    match /taskOccurrences/{occurrenceId} {
+      allow read, write: if true;
+    }
+    match /taskShareHistory/{historyId} {
+      allow read, write: if true;
+    }
+    match /taskAuditLogs/{logId} {
+      allow read, write: if true;
+    }
+    match /operationalAreas/{areaId} {
+      allow read, write: if true;
+    }
+    match /taskCategories/{categoryId} {
+      allow read, write: if true;
+    }
+    match /operationalTeams/{teamId} {
+      allow read, write: if true;
+    }
+    match /systemConfig/{configId} {
+      allow read, write: if isSignedIn();
+    }
+    match /monthlyWorkPlans/{planId} {
+      allow read, write: if true;
+    }
+
+    // --- Task Logs ---
+    match /taskLogs/{logId} {
+      allow read, write: if true;
+    }
+
+    // --- Area Checks & Supervisor Inspections ---
+    match /areaChecks/{checkId} {
+      allow read, write: if isSignedIn();
+    }
+    match /supervisorChecks/{checkId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Machines & Inspections ---
+    match /machines/{machineId} {
+      allow read, write: if true;
+    }
+    match /machineChecks/{reportId} {
+      allow read, write: if true;
+    }
+    match /machineInspections/{inspectionId} {
+      allow read, write: if true;
+    }
+    match /visualMachineInspections/{inspectionId} {
+      allow read, write: if true;
+    }
+    match /machineMaintenance/{maintenanceId} {
+      allow read, write: if true;
+    }
+    match /machineMaintenanceLogs/{logId} {
+      allow read, write: if true;
+    }
+
+    // --- Attendance & Customer Attendance ---
+    match /attendance/{dateId} {
+      allow read, write: if isSignedIn();
+    }
+    match /customerAttendance/{attendanceId} {
+      allow read, write: if isSignedIn();
+    }
+    match /requestedTasks/{requestId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Access Cards ---
+    match /accessCards/{cardId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Weekend Tasks & Areas ---
+    match /weekendTasks/{taskId} {
+      allow read, write: if isSignedIn();
+    }
+    match /weekendAreas/{areaId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Service Cards & Configs ---
+    match /serviceCards/{cardId} {
+      allow read, write: if isSignedIn();
+    }
+    match /serviceCardConfigs/{configId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Leave Application Module ---
+    match /leaveApplications/{appId} {
+      allow read, write: if isSignedIn();
+    }
+    match /leaveEmployees/{empId} {
+      allow read, write: if isSignedIn();
+    }
+    match /leaveSettings/{configId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Staff & Employees ---
+    match /staff/{staffId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Report Templates & Configs ---
+    match /reportTemplates/{templateId} {
+      allow read, write: if isSignedIn();
+    }
+    match /configs/{configId} {
+      allow read, write: if isSignedIn();
+    }
+    match /admins/{uid} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Logbook System (Worker QR Portal supports public worker access) ---
+    match /logbookMachines/{machineId} {
+      allow read, write: if true;
+    }
+    match /logbookWorkers/{workerId} {
+      allow read, write: if true;
+    }
+    match /machineLogs/{logId} {
+      allow read, write: if true;
+    }
+
+    // --- Toilet Inspections & Photo Proofs ---
+    match /toiletInspections/{inspectionId} {
+      allow read, write: if isSignedIn();
+    }
+    match /toiletPhotos/{photoId} {
+      allow read, write: if true;
+    }
+
+    // --- Ad-Hoc Tasks ---
+    match /adHocTasks/{taskId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Client Issue Reports ---
+    match /clientIssueReports/{reportId} {
+      allow read, write: if true;
+    }
+
+    // --- Worker Notes ---
+    match /workerNotes/{noteId} {
+      allow read, write: if true;
+    }
+
+    // --- Customer Weekly Service Reports ---
+    match /customerWeeklyReports/{reportId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Customer Feedback & Complaints ---
+    match /customerFeedback/{feedbackId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- System Improvement & Continuous Improvement ---
+    match /systemImprovements/{improvementId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Training Sessions & Records ---
+    match /trainingSessions/{sessionId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Training Topics Catalogue ---
+    match /trainingTopics/{topicId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // --- Service Issues & Damage Tracking ---
+    match /serviceIssues/{issueId} {
+      allow read, write: if true;
+    }
+
+    // --- Monthly Management Reports ---
+    match /monthlyReports/{reportId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Operations Audit Logs ---
+    match /auditLogs/{logId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Operational Requests Management ---
+    match /operationalRequests/{requestId} {
+      allow read, write: if true;
+    }
+
+    // --- Customer Complaint Tracking ---
+    match /customerComplaints/{complaintId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Reminder Center & FCM Push Notifications ---
+    match /reminders/{reminderId} {
+      allow read, write: if isSignedIn();
+    }
+    match /pushDevices/{deviceId} {
+      allow read, write: if isSignedIn();
+    }
+    match /notificationHistory/{logId} {
+      allow read, write: if isSignedIn();
+    }
+    match /notificationSettings/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // --- Client Operational Report Center ---
+    match /clientReports/{reportId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Employee Support, OT, Work Allocations & Replacement Offs ---
+    match /bufferSupportRecords/{recordId} {
+      allow read, write: if isSignedIn();
+    }
+    match /otRecords/{recordId} {
+      allow read, write: if isSignedIn();
+    }
+    match /workAllocations/{recordId} {
+      allow read, write: if isSignedIn();
+    }
+    match /replacementOffRecords/{recordId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // --- Enterprise Portal RBAC, Master Calendar & Three-Portal Operations ---
+    match /userRoles/{roleId} {
+      allow read, write: if isSignedIn();
+    }
+    match /calendarEvents/{eventId} {
+      allow read, write: if isSignedIn();
+    }
+    match /internalIssues/{issueId} {
+      allow read, write: if isSignedIn();
+    }
+    match /isoDocuments/{docId} {
+      allow read, write: if isSignedIn();
+    }
+    match /groomingChecks/{checkId} {
+      allow read, write: if isSignedIn();
+    }
+    match /cleaningActivities/{activityId} {
+      allow read, write: if isSignedIn();
+    }
+    match /toolboxBriefings/{briefingId} {
+      allow read, write: if isSignedIn();
+    }
+    match /weeklyPptRecords/{pptId} {
+      allow read, write: if isSignedIn();
+    }
+    match /inventoryItems/{itemId} {
+      allow read, write: if isSignedIn();
+    }
+    match /stockRequisitions/{srId} {
+      allow read, write: if isSignedIn();
+    }
+    match /monthlyInventoryReports/{reportId} {
+      allow read, write: if isSignedIn();
+    }
+    match /meetingRecords/{meetingId} {
+      allow read, write: if isSignedIn();
+    }
+    match /internalAudits/{auditId} {
+      allow read, write: if isSignedIn();
+    }
+    match /documentRenewals/{renewalId} {
+      allow read, write: if isSignedIn();
+    }
+    match /companyNotices/{noticeId} {
+      allow read, write: if isSignedIn();
+    }
+    match /uploadedFiles/{fileId} {
+      allow read, write: if true;
+    }
+  }
+}

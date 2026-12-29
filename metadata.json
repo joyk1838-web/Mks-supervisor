@@ -1,0 +1,8 @@
+{
+  "name": "MKS OPS ENTERPRISE",
+  "description": "Professional Mobile Cleaning Operations Management System for Nettoyage Station at MKS Instrument",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
