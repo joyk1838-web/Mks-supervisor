@@ -57,6 +57,11 @@ export interface FirestoreErrorInfo {
   };
 }
 
+export function isFirestoreAssertionError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error);
+  return msg.includes('INTERNAL ASSERTION FAILED') || msg.includes('ID: ca9') || msg.includes('ID: b815');
+}
+
 export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
@@ -236,6 +241,8 @@ export const subscribeToCollection = (
 ) => {
   let unsubscribeSnapshot: (() => void) | null = null;
   let isDisposed = false;
+  let needsReattach = false;
+  let lastUid = auth.currentUser?.uid ?? null;
 
   const attachListener = () => {
     if (isDisposed) return;
@@ -243,6 +250,7 @@ export const subscribeToCollection = (
       unsubscribeSnapshot();
       unsubscribeSnapshot = null;
     }
+    needsReattach = false;
 
     const colRef = collection(db, path);
     unsubscribeSnapshot = onSnapshot(
@@ -253,6 +261,7 @@ export const subscribeToCollection = (
       }, 
       (error) => {
         if (isDisposed) return;
+        needsReattach = true;
         console.warn(`Firestore snapshot notice on ${path}:`, error?.message || error);
         if (onError) {
           onError(error);
@@ -263,16 +272,19 @@ export const subscribeToCollection = (
 
   attachListener();
 
-  // If auth state changes (e.g. login succeeds or refreshed), ensure listener is cleanly attached
-  const unsubscribeAuth = onAuthStateChanged(auth, () => {
-    if (!isDisposed) {
+  // Only re-attach when auth identity actually changes (login/logout/switch user)
+  const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+    const nextUid = user?.uid ?? null;
+    if (!isDisposed && (nextUid !== lastUid || needsReattach)) {
+      lastUid = nextUid;
       attachListener();
     }
   });
 
-  // Re-attach listener on foreground/focus to guarantee freshest server state
+  // Only re-attach on foreground/sync if the previous listener actually errored/dropped.
+  // Tearing down healthy listeners on every write triggers Firestore 12.x Watch assertion (ca9/b815).
   const unsubscribeForeground = onAppForegroundOrSync(() => {
-    if (!isDisposed) {
+    if (!isDisposed && needsReattach) {
       attachListener();
     }
   });
@@ -296,6 +308,8 @@ export const subscribeToDocument = (
 ) => {
   let unsubscribeSnapshot: (() => void) | null = null;
   let isDisposed = false;
+  let needsReattach = false;
+  let lastUid = auth.currentUser?.uid ?? null;
 
   const attachListener = () => {
     if (isDisposed || !id) return;
@@ -303,6 +317,7 @@ export const subscribeToDocument = (
       unsubscribeSnapshot();
       unsubscribeSnapshot = null;
     }
+    needsReattach = false;
 
     const docRef = doc(db, path, id);
     unsubscribeSnapshot = onSnapshot(
@@ -313,6 +328,7 @@ export const subscribeToDocument = (
       }, 
       (error) => {
         if (isDisposed) return;
+        needsReattach = true;
         console.warn(`Firestore document snapshot notice on ${path}/${id}:`, error?.message || error);
         if (onError) onError(error);
       }
@@ -321,12 +337,16 @@ export const subscribeToDocument = (
 
   attachListener();
 
-  const unsubscribeAuth = onAuthStateChanged(auth, () => {
-    if (!isDisposed) attachListener();
+  const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+    const nextUid = user?.uid ?? null;
+    if (!isDisposed && (nextUid !== lastUid || needsReattach)) {
+      lastUid = nextUid;
+      attachListener();
+    }
   });
 
   const unsubscribeForeground = onAppForegroundOrSync(() => {
-    if (!isDisposed) attachListener();
+    if (!isDisposed && needsReattach) attachListener();
   });
 
   return () => {
@@ -533,15 +553,17 @@ export const saveDocumentVerified = async <T = any>(
       throw err;
     }
 
-    await logAuditEvent({
-      recordId: id,
-      module: options?.module || path,
-      action: options?.action || 'UPDATE',
-      user: userName,
-      status: 'FAILED',
-      details: `Failed write on ${path}/${id}: ${err?.message || err}`,
-      errorMessage: err?.message || String(err)
-    });
+    if (!isFirestoreAssertionError(err)) {
+      await logAuditEvent({
+        recordId: id,
+        module: options?.module || path,
+        action: options?.action || 'UPDATE',
+        user: userName,
+        status: 'FAILED',
+        details: `Failed write on ${path}/${id}: ${err?.message || err}`,
+        errorMessage: err?.message || String(err)
+      });
+    }
     handleFirestoreError(err, OperationType.WRITE, `${path}/${id}`);
   }
 };
@@ -603,15 +625,17 @@ export const addDocumentVerified = async <T = any>(
       businessDate: bDate
     };
   } catch (err: any) {
-    await logAuditEvent({
-      recordId: targetId,
-      module: options?.module || path,
-      action: 'CREATE',
-      user: userName,
-      status: 'FAILED',
-      details: `Failed create on ${path}: ${err?.message || err}`,
-      errorMessage: err?.message || String(err)
-    });
+    if (!isFirestoreAssertionError(err)) {
+      await logAuditEvent({
+        recordId: targetId,
+        module: options?.module || path,
+        action: 'CREATE',
+        user: userName,
+        status: 'FAILED',
+        details: `Failed create on ${path}: ${err?.message || err}`,
+        errorMessage: err?.message || String(err)
+      });
+    }
     handleFirestoreError(err, OperationType.WRITE, path);
   }
 };
@@ -655,15 +679,17 @@ export const deleteDocumentVerified = async (
 
     return { success: true };
   } catch (err: any) {
-    await logAuditEvent({
-      recordId: id,
-      module: options?.module || path,
-      action: 'DELETE',
-      user: userName,
-      status: 'FAILED',
-      details: `Failed delete on ${path}/${id}: ${err?.message || err}`,
-      errorMessage: err?.message || String(err)
-    });
+    if (!isFirestoreAssertionError(err)) {
+      await logAuditEvent({
+        recordId: id,
+        module: options?.module || path,
+        action: 'DELETE',
+        user: userName,
+        status: 'FAILED',
+        details: `Failed delete on ${path}/${id}: ${err?.message || err}`,
+        errorMessage: err?.message || String(err)
+      });
+    }
     handleFirestoreError(err, OperationType.DELETE, `${path}/${id}`);
   }
 };

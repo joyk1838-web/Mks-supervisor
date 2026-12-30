@@ -88,7 +88,7 @@ export default function Login() {
             initial={prefersReducedMotion ? { scale: 1 } : { scale: 0.88, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 280, damping: 22 }}
-            className="w-24 h-24 bg-white rounded-3xl flex items-center justify-center shadow-lg overflow-hidden border border-slate-100"
+            className="w-48 h-20 px-3 py-2 bg-white rounded-2xl flex items-center justify-center shadow-lg overflow-hidden border border-slate-100"
           >
             <img
               src={BRAND.logo}
@@ -97,7 +97,7 @@ export default function Login() {
                 const fallback = getNettoyageLogo();
                 if (fallback && e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
               }}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
               referrerPolicy="no-referrer"
             />
           </motion.div>

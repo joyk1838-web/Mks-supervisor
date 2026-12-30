@@ -4,8 +4,6 @@ import {
   getFirestore,
   initializeFirestore, 
   memoryLocalCache,
-  persistentLocalCache, 
-  persistentMultipleTabManager,
   setLogLevel,
   enableNetwork,
   doc,
@@ -25,40 +23,19 @@ export const firestoreDatabaseId =
     ? rawDatabaseId.trim()
     : FALLBACK_FIRESTORE_DATABASE_ID;
 
-const isInIframe = (() => {
-  if (typeof window === 'undefined') return false;
-  try {
-    return window.self !== window.top;
-  } catch {
-    return true;
-  }
-})();
-
-// Initialize Firestore with forced long-polling to prevent 10s WebChannel streaming timeout.
-// Use memoryLocalCache inside preview iframes to avoid blocked/locked multi-tab IndexedDB
-// causing "Failed to get document because the client is offline." errors.
+// Initialize Firestore with forced long-polling to prevent 10s WebChannel streaming timeout
+// and memoryLocalCache unconditionally to prevent Firebase 12.12.x multi-tab IndexedDB
+// internal assertion failures (b815 / ca9, ve: -1) on iOS WebKit and standalone browser tabs.
 let firestoreDb;
 if (typeof window !== 'undefined') {
   try {
     firestoreDb = initializeFirestore(app, {
       experimentalForceLongPolling: true,
       ignoreUndefinedProperties: true,
-      localCache: isInIframe
-        ? memoryLocalCache()
-        : persistentLocalCache({
-            tabManager: persistentMultipleTabManager(),
-          }),
+      localCache: memoryLocalCache(),
     }, firestoreDatabaseId);
   } catch {
-    try {
-      firestoreDb = initializeFirestore(app, {
-        experimentalForceLongPolling: true,
-        ignoreUndefinedProperties: true,
-        localCache: memoryLocalCache(),
-      }, firestoreDatabaseId);
-    } catch {
-      firestoreDb = getFirestore(app, firestoreDatabaseId);
-    }
+    firestoreDb = getFirestore(app, firestoreDatabaseId);
   }
 } else {
   firestoreDb = getFirestore(app, firestoreDatabaseId);

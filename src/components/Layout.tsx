@@ -250,7 +250,7 @@ export default function Layout({
               type="button"
               onClick={() => setActiveTab(homeDefaultRoute)}
               aria-label="Go to home"
-              className="w-10 h-10 bg-white rounded-xl flex items-center justify-center overflow-hidden border border-slate-700 shadow-sm transition-transform hover:scale-105 shrink-0"
+              className="w-10 h-10 p-0.5 bg-white rounded-xl flex items-center justify-center overflow-hidden border border-slate-700 shadow-sm transition-transform hover:scale-105 shrink-0"
             >
               <img
                 src={BRAND.logo}
@@ -259,7 +259,7 @@ export default function Layout({
                   const fallback = getNettoyageLogo();
                   if (fallback && e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
                 }}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
                 referrerPolicy="no-referrer"
               />
             </button>
